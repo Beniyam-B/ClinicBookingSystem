@@ -1,0 +1,19 @@
+﻿@host = http://localhost:5300
+
+### health: 200
+GET {{host}}/api/v1/health
+
+### the first page of doctors: 200
+GET {{host}}/api/v1/doctors
+
+### page 2 with three per page: 200
+GET {{host}}/api/v1/doctors?page=2&limit=3
+
+### one doctor: 200
+GET {{host}}/api/v1/doctors/1
+
+### no such doctor: 404
+GET {{host}}/api/v1/doctors/99
+
+### limit out of range: 400
+GET {{host}}/api/v1/doctors?limit=0
