@@ -18,7 +18,7 @@ See [`ClinicBooking.Api/docs/api-design.md`](ClinicBooking.Api/docs/api-design.m
 | Day | Topic | What it adds to the clinic | Done |
 |---|---|---|---|
 | 51 | Backend fundamentals | Design document and a first small server | yes |
-| 52 | C# basics I | Fee rules: `decimal` money, switch expressions, safe parsing | |
+| 52 | C# basics I | Fee rules: `decimal` money, switch expressions, safe parsing | yes |
 | 53 | C# basics II | Doctors, patients and appointments as types; LINQ; booking rules | |
 | 54 | The framework | Controllers, services behind interfaces, dependency injection, options | |
 | 55 | The first API | Doctors API, DTOs, mappers, seed data, paging, free slots, CORS | |
@@ -36,3 +36,6 @@ See [`ClinicBooking.Api/docs/api-design.md`](ClinicBooking.Api/docs/api-design.m
 ## Folders
 
 `Authorization`, `Common` (shared types and filters), `Configuration` (settings classes), `Controllers`, `Data` (seed data), `DTOs`, `Mappers`, `Middleware`, `Models`, `Services`, `Validation`, `docs`.
+
+`ClinicBooking.Playground` is a small console app for trying out the C# rules by hand: `dotnet run --project ClinicBooking.Playground --demo` runs a ready-made example, and without `--demo` it asks you for patients.
+

@@ -62,3 +62,21 @@ Booked, then Confirmed, then Completed. A booked or confirmed appointment can be
 ## What Day 51 built
 
 A first server with no controllers: `GET /api/v1/health`, `GET /api/v1/doctors` (paged) and `GET /api/v1/doctors/{id}`. It shows the three answers every API gives: 200, 404 and 400. Day 54 moves it into controllers and services.
+
+## Consultation fee rules (Day 52)
+
+Written once, in `Common/FeeCalculator.cs`, and used by every later day. All amounts are ETB, always a `decimal`.
+
+| Specialty | Base fee |
+|---|---|
+| General | 300 |
+| Pediatrics | 400 |
+| Gynecology | 500 |
+| Dermatology | 450 |
+| Cardiology | 600 |
+
+- **One discount, the best one.** Child under 5: 50%. Senior 65 or over: 30%. Insured: 40%. Follow-up within 14 days: 50%. Discounts do not stack.
+- **Registration fee.** A first visit adds a flat 50 ETB.
+- **Rounding.** Two decimals, half away from zero.
+- **Total** = base fee - discount + registration fee.
+- **Bad input is refused, never guessed.** An unknown specialty, an age that is not a number or is outside 0 to 120, or a yes/no answer that is neither is rejected for that patient. The rules return false and do not throw.

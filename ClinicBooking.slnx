@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="ClinicBooking.Api/ClinicBooking.Api.csproj" />
+  <Project Path="ClinicBooking.Playground/ClinicBooking.Playground.csproj" />
 </Solution>
