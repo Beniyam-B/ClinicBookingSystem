@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clinic real-time feed</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    input, button { padding: .45rem .7rem; margin: .2rem .2rem .2rem 0; }
+    #log { background: #111; color: #9fe870; padding: 1rem; min-height: 220px; white-space: pre-wrap; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Clinic real-time feed</h1>
+  <p>Log in, connect, then book or cancel an appointment from Swagger/Postman in another tab.</p>
+  <input id="email" value="abel@example.com" size="26">
+  <input id="password" type="password" value="Patient#12345">
+  <button id="connect">Log in &amp; connect</button>
+  <div id="log"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+  <script>
+    const log = document.getElementById('log');
+    const write = (text) => { log.textContent += text + '\n'; };
+
+    document.getElementById('connect').addEventListener('click', async () => {
+      const res = await fetch('/api/v1/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value })
+      });
+      if (!res.ok) { write('Login failed (' + res.status + ')'); return; }
+      const { accessToken, role } = await res.json();
+
+      const connection = new signalR.HubConnectionBuilder()
+        .withUrl('/hubs/appointments', { accessTokenFactory: () => accessToken })
+        .withAutomaticReconnect()
+        .build();
+
+      connection.on('AppointmentBooked', (a) => write('BOOKED    #' + a.id + ' ' + a.doctorName + ' @ ' + a.startTime));
+      connection.on('AppointmentStatusChanged', (a) => write('STATUS    #' + a.id + ' -> ' + a.status));
+
+      await connection.start();
+      write('Connected as ' + role + '. Waiting for events...');
+    });
+  </script>
+</body>
+</html>
