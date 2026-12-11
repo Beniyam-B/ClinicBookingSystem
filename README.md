@@ -1,41 +1,32 @@
-﻿# ClinicBooking
+# ClinicBookingSystem
 
-A clinic appointment API in ASP.NET Core (.NET 10). Patients find a doctor, see free slots and book. Doctors manage their own appointments. Built from scratch, one day of the course at a time, and tagged `day-51`, `day-52`, and so on.
+ASP.NET Core (.NET 10) backend for booking clinic appointments. In-memory store for now (database comes later).
 
-## Run it
+## Run
+1. Open `ClinicBooking.slnx` in Visual Studio, set **ClinicBooking.Api** as startup, press F5.
+2. Swagger UI: `/swagger` | real-time demo page: `/realtime.html`
+3. Postman: import everything in `ClinicBooking.Api/docs/` (collection + environment) and run the collection.
+4. Concurrency demo: run **ClinicBooking.Playground** while the API is running.
 
-    cd ClinicBooking.Api
-    dotnet watch run --launch-profile http
+## Seeded accounts
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@clinic.com | Admin#12345 |
+| Doctor | selam@clinic.com (also daniel@, meron@, yonas@) | Doctor#12345 |
+| Patient | abel@example.com (also hanna@) | Patient#12345 |
 
-Then open http://localhost:5300/swagger, or use `ClinicBooking.Api/ClinicBooking.Api.http`.
+## Features
+- REST API under `/api/v1`: doctors (filter, paging, free slots), patients, appointments (book, cancel, complete)
+- Validation (DataAnnotations + custom date rules) and uniform RFC 7807 errors (404, 409, 400, 401, 403)
+- Middleware: correlation id + request timing, security headers, global exception handler
+- JWT authentication, role policies (Admin / Doctor / Patient), PBKDF2 password hashing
+- API security: CORS allow-list, rate limiting, HTTPS redirection/HSTS, upload signature checks
+- Patient document uploads (PDF/PNG/JPEG, 5 MB limit)
+- Email notifications (dev outbox at `GET /api/v1/admin/outbox`) and SignalR hub `/hubs/appointments`
+- AI triage `POST /api/v1/triage` (set `Ai:ApiKey` via user-secrets; falls back to rules)
+- Background reminder service and a double-booking-safe booking gate
 
-## The design
-
-See [`ClinicBooking.Api/docs/api-design.md`](ClinicBooking.Api/docs/api-design.md): the roles, the rules, every planned endpoint and its status codes.
-
-## Roadmap
-
-| Day | Topic | What it adds to the clinic | Done |
-|---|---|---|---|
-| 51 | Backend fundamentals | Design document and a first small server | yes |
-| 52 | C# basics I | Fee rules: `decimal` money, switch expressions, safe parsing | yes |
-| 53 | C# basics II | Doctors, patients and appointments as types; LINQ; booking rules | |
-| 54 | The framework | Controllers, services behind interfaces, dependency injection, options | |
-| 55 | The first API | Doctors API, DTOs, mappers, seed data, paging, free slots, CORS | |
-| 56 | Routing and controllers | Booking (201 and Location), status changes, query objects | |
-| 57 | REST design | Route table, error catalogue, one error shape, 409 and 204 | |
-| 58 | Validation | Annotations, Ethiopian phone, `Result<T>`, exception middleware | |
-| 59 | Middleware | Correlation id, timing, admin API key branch, pipeline order | |
-| 60 | Logging and docs | Logging policy, Swagger documentation, `openapi.json`, Postman | |
-| 61 | Authentication | Register, login, refresh, logout with JWT; three roles | |
-| 62 | Authorization | Policies; patients see their own, doctors see theirs | |
-| 63 | API security | CORS from configuration, headers, limits, rate limiting, secrets | |
-| 64 | File uploads | Doctor photos and lab-result documents | |
-| 65 to 69 | to be added | Features from the next materials (email reminders and an AI slot helper are planned) | |
-
-## Folders
-
-`Authorization`, `Common` (shared types and filters), `Configuration` (settings classes), `Controllers`, `Data` (seed data), `DTOs`, `Mappers`, `Middleware`, `Models`, `Services`, `Validation`, `docs`.
-
-`ClinicBooking.Playground` is a small console app for trying out the C# rules by hand: `dotnet run --project ClinicBooking.Playground --demo` runs a ready-made example, and without `--demo` it asks you for patients.
-
+## Secrets
+`appsettings.json` holds a dev-only JWT key. Use user-secrets for real keys:
+`dotnet user-secrets set "Jwt:Key" "<32+ char secret>" --project ClinicBooking.Api`
+`dotnet user-secrets set "Ai:ApiKey" "<key>" --project ClinicBooking.Api`

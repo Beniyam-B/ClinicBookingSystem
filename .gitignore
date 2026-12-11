@@ -495,3 +495,7 @@ appsettings.Secrets.json
 appsettings.Secrets.json
 *.log
 
+
+# runtime uploads
+uploads/
+**/uploads/

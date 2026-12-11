@@ -1,19 +1,39 @@
-﻿@host = http://localhost:5300
+@host = http://localhost:5300
 
-### health: 200
-GET {{host}}/api/v1/health
+### Login as the seeded patient
+# @name login
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
 
-### the first page of doctors: 200
-GET {{host}}/api/v1/doctors
+{ "email": "abel@example.com", "password": "Patient#12345" }
 
-### page 2 with three per page: 200
-GET {{host}}/api/v1/doctors?page=2&limit=3
+###
+@token = {{login.response.body.$.accessToken}}
 
-### one doctor: 200
-GET {{host}}/api/v1/doctors/1
+### Who am I
+GET {{host}}/api/v1/auth/me
+Authorization: Bearer {{token}}
 
-### no such doctor: 404
-GET {{host}}/api/v1/doctors/99
+### Doctors (public, filter + paging)
+GET {{host}}/api/v1/doctors?specialty=Cardiology&page=1&pageSize=10
 
-### limit out of range: 400
-GET {{host}}/api/v1/doctors?limit=0
+### Free slots
+GET {{host}}/api/v1/doctors/1/slots?date=2026-12-21
+
+### Book an appointment
+POST {{host}}/api/v1/appointments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "doctorId": 1, "startTime": "2026-12-21T09:00:00Z", "durationMinutes": 30, "reason": "Routine checkup" }
+
+### My appointments
+GET {{host}}/api/v1/appointments
+Authorization: Bearer {{token}}
+
+### Triage
+POST {{host}}/api/v1/triage
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "symptoms": "chest pain and palpitations since yesterday" }
