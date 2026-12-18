@@ -19,7 +19,9 @@ public sealed class AiTriageService(HttpClient http, IOptions<AiOptions> options
     [
         ("Cardiology", ["chest", "heart", "palpitation", "blood pressure"]),
         ("Dermatology", ["skin", "rash", "itch", "acne", "eczema"]),
-        ("Pediatrics", ["child", "baby", "infant", "toddler", "newborn"])
+        ("Pediatrics", ["child", "baby", "infant", "toddler", "newborn"]),
+        ("Neurology", ["headache", "migraine", "dizz", "numb", "seizure"]),
+        ("Orthopedics", ["back pain", "knee", "joint", "bone", "fracture", "sprain"])
     ];
 
     public async Task<TriageSuggestion> SuggestAsync(string symptoms, IReadOnlyList<string> specialties, CancellationToken ct)
